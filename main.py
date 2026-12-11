@@ -1,30 +1,40 @@
 #!/usr/bin/env python3
-"""Restart Required to Update: The Honest One-Line Popup.
+"""The honest restart popup, as one line.
 
-Writes a single brutally honest 'Restart Required to Install Updates'
-popup line to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
-Gate: UTF-8 text, 1-199 characters, not only whitespace.
+The joke is timing, not the update itself: the dialog always arrives
+at the exact moment closing anything would cost the most. So the line
+names the hostages -- the tabs, the deck, the unsaved hours -- and
+lets the two buttons confess what each choice really means.
+
+Output contract: write the line to entry.txt inside the directory
+named by MAKEFUN_OUTPUT_DIR (falling back to /output), UTF-8, one
+line, between 1 and 199 characters, readable by the grader.
 """
+
 import os
 
-LINE = (
+POPUP = (
     "Restart Required to Install Updates. Your 47 unsaved tabs, "
     "the deck due in 12 minutes, and three hours of unsaved work "
     "are about to die together. [Restart now] [Snooze 5 min and lie to yourself]"
 )
 
 
-def main() -> None:
+def emit() -> str:
+    """Write the popup line to the output directory; return its path."""
+    line = POPUP.strip()
+    if "\n" in line or "\r" in line:
+        raise ValueError("popup must stay on a single line")
+    if not 1 <= len(line) <= 199:
+        raise ValueError(f"popup is {len(line)} chars, gate is 1-199")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    text = LINE.strip()
-    assert 1 <= len(text) <= 199, f"entry length {len(text)} outside 1-199"
-    assert text.strip(), "entry is only whitespace"
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-    os.chmod(path, 0o644)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line)
+    os.chmod(target, 0o644)
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    emit()
